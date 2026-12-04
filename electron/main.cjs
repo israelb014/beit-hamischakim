@@ -45,5 +45,24 @@ ipcMain.on('win:fullscreen', () => { if (win) win.setFullScreen(!win.isFullScree
 ipcMain.on('app:quit', () => app.quit());
 ipcMain.on('open:url', (_e, url) => { if (/^https:\/\//.test(String(url))) shell.openExternal(String(url)); });
 
-app.whenReady().then(createWindow);
+// --smoke: CI check that the packaged app boots to the menu (exit 0) or fails (exit 1)
+const SMOKE = process.argv.includes('--smoke');
+app.whenReady().then(() => {
+  createWindow();
+  if (SMOKE) {
+    const fail = (why) => { console.error('SMOKE FAIL: ' + why); app.exit(1); };
+    win.webContents.on('render-process-gone', (_e, d) => fail('renderer gone: ' + d.reason));
+    win.webContents.on('console-message', (_e, level, msg) => { if (level >= 3 && !/peer|net::|websocket/i.test(msg)) fail('console error: ' + msg); });
+    setTimeout(() => fail('timeout'), 45000);
+    const poll = async () => {
+      try {
+        const st = await win.webContents.executeJavaScript('JSON.stringify({ s: window.__bh && window.__bh.screen, n: document.querySelectorAll("#cards .card").length, native: !!(window.bhNative && window.bhNative.isElectron), fs: true })');
+        const o = JSON.parse(st);
+        if (o.s === 'menu' && o.n >= 10 && o.native) { console.log('SMOKE OK ' + st + ' fullscreen=' + win.isFullScreen()); app.exit(0); return; }
+      } catch (e) { /* page still loading */ }
+      setTimeout(poll, 500);
+    };
+    win.webContents.once('did-finish-load', poll);
+  }
+});
 app.on('window-all-closed', () => app.quit());

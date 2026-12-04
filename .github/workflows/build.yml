@@ -126,6 +126,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx electron-builder --win nsis --x64 --publish never
+      - name: Smoke test – the packaged app boots to the menu
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "release/win-unpacked/Beit HaMischakim.exe" -ArgumentList "--smoke" -PassThru -Wait -RedirectStandardOutput smoke.txt -RedirectStandardError smoke-err.txt
+          Get-Content smoke.txt, smoke-err.txt
+          if ($p.ExitCode -ne 0) { throw "smoke test failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -146,6 +153,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx electron-builder --linux AppImage --x64 --publish never -c.linux.artifactName='beit-hamischakim-linux-x64.${ext}'
+      - name: Smoke test – the packaged AppImage boots to the menu
+        timeout-minutes: 6
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libfuse2t64 >/dev/null || sudo apt-get install -y -qq xvfb libfuse2 >/dev/null
+          chmod +x release/beit-hamischakim-linux-x64.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 120 xvfb-run -a release/beit-hamischakim-linux-x64.AppImage --no-sandbox --smoke
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
