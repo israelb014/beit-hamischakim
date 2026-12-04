@@ -40,9 +40,22 @@ async function checkAndroid(manual) {
     const perm = await AppUpdater.canInstall();
     if (perm && perm.allowed === false) {
       ui.progress(0, 'צריך לאשר פעם אחת "התקנת אפליקציות לא מוכרות" – פותחים את ההגדרות...');
+      // wait until the user comes back from the settings screen, then carry on by ourselves
+      const back = new Promise((resolve) => {
+        let h = null;
+        const done = () => { if (h) h.remove(); resolve(); };
+        App.addListener('appStateChange', (st) => { if (st.isActive) done(); }).then((x) => { h = x; });
+        setTimeout(done, 5 * 60 * 1000);
+      });
       await AppUpdater.openInstallSettings();
-      setTimeout(() => ui.close(), 6000);
-      return;
+      await back;
+      await new Promise((r) => setTimeout(r, 400));
+      const again = await AppUpdater.canInstall().catch(() => ({ allowed: true }));
+      if (again && again.allowed === false) {
+        ui.progress(0, 'לא אושר. אפשר לעדכן בפעם הבאה מתוך ההגדרות.');
+        setTimeout(() => ui.close(), 3500);
+        return;
+      }
     }
   } catch { /* old Android or plugin missing: just try */ }
   const sub = await AppUpdater.addListener('progress', (e) => ui.progress(e.percent, 'מוריד את העדכון... ' + e.percent + '%'));
