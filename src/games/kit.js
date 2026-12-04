@@ -45,7 +45,7 @@ export function circle(ctx, x, y, r, fill, lw = 8) {
 export function text(ctx, s, x, y, size = 64, fill = '#fff', { stroke = OL, align = 'center', weight = 900, lw } = {}) {
   ctx.font = `${weight} ${size}px Rubik, Arial, sans-serif`;
   ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.direction = 'rtl';
+  ctx.direction = /^[+\d\s:]+$/.test(String(s)) ? 'ltr' : 'rtl';
   if (stroke) { ctx.lineWidth = lw || Math.max(4, size / 7); ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }

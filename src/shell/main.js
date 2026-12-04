@@ -47,6 +47,9 @@ let cur = null; // { game, inst, t, gamePlayers }
 let resChoice = 'again';
 let lastResult = null;
 const HOLD = 0.8;
+let screenAt = 0; // input lock right after a screen change, so mashing at the end of a round doesn't click things
+const locked = () => performance.now() - screenAt < (screen === 'results' ? 1500 : 600);
+let lastPadNav = 0;
 
 function freeChef(pref) {
   const used = new Set(players.map((p) => p.chef));
@@ -150,7 +153,7 @@ function syncPhones() {
 // ------------------------------------------------------------ input
 // A "player source" is phone:<cid>, pad<N>, key0 (Space), key1 (Enter / TV remote OK), key2 (A), key3 (L)
 function inputDown(src) {
-  initAudio();
+  initAudio(); startMusic(screen === 'game' ? 'game' : 'menu');
   let p = playerBySrc(src);
   if (screen === 'menu') {
     if (!p) {
@@ -207,6 +210,7 @@ function navDir(dir) { // dir: left/right/up/down (screen directions; RTL grid: 
   } else if (screen === 'results' && (dir === 'left' || dir === 'right')) nav(1);
 }
 function confirm() {
+  if (locked()) return;
   if (screen === 'menu') startGame(sel);
   else if (screen === 'results') resConfirm();
 }
@@ -225,7 +229,7 @@ addEventListener('keydown', (e) => {
   if (src) { e.preventDefault(); if (!e.repeat) inputDown(src); return; }
   if (e.code === 'Escape' || e.code === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.keyCode === 4) { e.preventDefault(); back(); return; }
   const dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
-  if (dir) { e.preventDefault(); initAudio(); navDir(dir); }
+  if (dir) { e.preventDefault(); initAudio(); if (performance.now() - lastPadNav > 250) navDir(dir); }
 });
 addEventListener('keyup', (e) => {
   let src = KEYS[e.code];
@@ -254,7 +258,7 @@ function pollPads() {
     st.back = bk;
     const ax = gp.axes || [];
     const dirs = { up: b(12) || ax[1] < -0.6, down: b(13) || ax[1] > 0.6, left: b(14) || ax[0] < -0.6, right: b(15) || ax[0] > 0.6 };
-    for (const k in dirs) { if (dirs[k] && !st.dirs[k]) navDir(k); st.dirs[k] = dirs[k]; }
+    for (const k in dirs) { if (dirs[k] && !st.dirs[k]) { lastPadNav = performance.now(); navDir(k); } st.dirs[k] = dirs[k]; }
   }
 }
 
@@ -282,6 +286,7 @@ for (const c of [mini, $('#game')]) {
 // ------------------------------------------------------------ screens
 function go(s) {
   screen = s;
+  screenAt = performance.now();
   $$('.screen').forEach((n) => n.classList.add('hidden'));
   ['#hud', '#countdown', '#mini', '#game'].forEach((q) => $(q).classList.add('hidden'));
   const el = $('#scr-' + s);
@@ -420,7 +425,7 @@ function renderResChoice() {
   $('#btn-menu').classList.toggle('sel', resChoice === 'menu');
 }
 function resConfirm() {
-  if (screen !== 'results') return;
+  if (screen !== 'results' || locked()) return;
   if (resChoice === 'again') startGame(sel); else go('menu');
 }
 let confetti = [];
