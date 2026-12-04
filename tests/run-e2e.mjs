@@ -67,7 +67,7 @@ for (const [gi, g] of games.entries()) {
 }
 
 // ---------------------------------------------------------------- back button / pause
-if (!only) {
+if (!only || only === "back") {
   await check('back: in game → pause with "המשך" focused; back again resumes', async () => {
     const { page, errors } = await openApp(browser, srv.url);
     try {
@@ -138,7 +138,7 @@ if (!only) {
       await sleep(300);
       if (!(await page.evaluate(() => window.__bh.paused))) throw new Error('Circle in game did not pause');
       // simulate Android sending a native back right after the gamepad Circle (must be de-duplicated)
-      await page.evaluate(() => window.__bh.onBack('android'));
+      await page.evaluate(() => document.dispatchEvent(new Event('backbutton')));
       await sleep(200);
       if (!(await page.evaluate(() => window.__bh.paused))) throw new Error('duplicate back un-paused the game');
       await sleep(400);

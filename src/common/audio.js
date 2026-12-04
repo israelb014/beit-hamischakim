@@ -105,6 +105,7 @@ export const sfx = {
 const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
 // chords: one per bar (MIDI roots+triad); mel: 8 eighth-notes per bar (0 = rest)
 const SONGS = {
+  silence: { bpm: 120, swing: 0, lead: 'sine', drums: 'none', chords: [[0, 0, 0]], mel: [[0, 0, 0, 0, 0, 0, 0, 0]], silent: true },
   menu: { bpm: 96, swing: 0.08, lead: 'triangle', drums: 'soft',
     chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]],
     mel: [[72, 0, 76, 0, 79, 76, 74, 0], [69, 0, 72, 0, 76, 74, 72, 0], [65, 69, 72, 0, 74, 0, 72, 69], [67, 0, 71, 74, 0, 72, 71, 0]] },
@@ -133,6 +134,7 @@ let musicTimer = null, nextTime = 0, step = 0, musicMode = 'menu', song = SONGS.
 let musicDuck = 1;
 
 function scheduleStep(s, t) {
+  if (song.silent) return;
   const bars = song.chords.length;
   const bar = Math.floor(s / 16) % bars;
   const inBar = s % 16;

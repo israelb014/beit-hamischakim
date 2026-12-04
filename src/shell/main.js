@@ -57,7 +57,7 @@ addEventListener('resize', fit);
 
 // ---------------------------------------------------------------- state
 let players = []; // { chef, name, src, cid, connected, down, holdStart, holdFired, ui, ready }
-let screen = 'menu'; // menu | lobby | game | results | settings
+let screen = ''; // menu | lobby | game | results | settings ('' until boot)
 let sel = Number(localStorage.getItem('bh-sel') || 0) % GAMES.length;
 let cur = null; // running game
 let demo = null; // lobby demo
@@ -290,7 +290,6 @@ function onBack(origin) {
   if (screen === 'lobby' || screen === 'results' || screen === 'settings') { if (!busy) transition(null, () => go('menu')); }
   // menu: nothing — the app never closes itself
 }
-backHandler = onBack;
 
 function onDown(src) {
   initAudio(); startMusic(null);
@@ -350,6 +349,8 @@ const input = createInput({
   any: () => { initAudio(); },
   blur: () => { for (const p of players) if (p.down && !p.src.startsWith('phone:')) { onUp(p.src); } if (screen === 'game' && cur && !paused && cur.t > 0) pauseGame(); },
 });
+// the Capacitor backButton listener (registered at the very top) goes through the same de-duplication
+backHandler = (origin) => input.back(origin);
 
 // mouse / touch
 stage.addEventListener('click', (e) => {
@@ -377,7 +378,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && scr
 function go(s) {
   const prev = screen;
   screen = s;
-  screenAt = now();
+  screenAt = prev ? now() : -1e9; // no input lock for the very first screen at boot
   paused = false;
   $('#pause').classList.add('hidden');
   $$('.screen').forEach((n) => n.classList.add('hidden'));

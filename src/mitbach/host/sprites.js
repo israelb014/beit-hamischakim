@@ -1,6 +1,6 @@
 // Rasterises the SVG art into canvases once, for fast 60fps drawing.
 import { FOOD, STATIONS, ICONS, svgURL } from '../../common/art.js';
-import { chefPartSVG } from '../../common/chefs.js';
+import { chefPartSVG, chefFaceSVG } from '../../common/chefs.js';
 
 export const sprites = {};
 
@@ -24,7 +24,9 @@ function loadSVG(svg, w, h) {
 
 const withSize = (svg, w, h) => svg.replace('<svg ', `<svg width="${w}" height="${h}" `);
 
-export async function loadSprites() {
+let loading = null;
+export function loadSprites() { return loading || (loading = loadAll()); }
+async function loadAll() {
   const jobs = [];
   for (const k in FOOD) jobs.push(loadSVG(withSize(FOOD[k], 200, 200), 200, 200).then((c) => (sprites[k] = c)));
   for (const k in STATIONS) jobs.push(loadSVG(withSize(STATIONS[k], 480, 460), 480, 460).then((c) => (sprites['st_' + k] = c)));
@@ -32,6 +34,7 @@ export async function loadSprites() {
   for (let i = 0; i < 4; i++) {
     jobs.push(loadSVG(chefPartSVG(i, 'body'), 440, 524).then((c) => (sprites['body' + i] = c)));
     jobs.push(loadSVG(chefPartSVG(i, 'head'), 440, 524).then((c) => (sprites['head' + i] = c)));
+    jobs.push(loadSVG(withSize(chefFaceSVG(i).replace('class="chef-face" ', ''), 256, 256), 256, 256).then((c) => (sprites['face' + i] = c)));
   }
   await Promise.all(jobs);
 }
