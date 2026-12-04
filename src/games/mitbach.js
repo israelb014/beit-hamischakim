@@ -1,22 +1,26 @@
 // Game #1: מטבח בלגן — the original cooperative cooking game, wrapped as a library game.
-// It renders on its own canvas (#game) with its own DOM HUD (#hud), so it sets ownHud: true.
+// It draws into the shell's canvas like every other game; the order tickets are a small DOM HUD (#hud).
 import { Engine, starsFor } from '../mitbach/game/engine.js';
 import { LEVELS, ACTIONS, RECIPES } from '../mitbach/game/data.js';
 import { FOOD, UI, ORDER_SPRITE, PART_SPRITE, svgURL } from '../common/art.js';
 import { sfx } from '../common/audio.js';
 import { Renderer } from '../mitbach/host/render.js';
-import { loadSprites } from '../mitbach/host/sprites.js';
+import { loadSprites, rasterBG } from '../mitbach/host/sprites.js';
+import { kitchenBG } from '../common/art.js';
 
 const $ = (s) => document.querySelector(s);
 const LV_KEY = 'bh-mitbach-level';
-let renderer = null;
 let ready = null;
+let bgCache = null;
 
+// Sprites + the two kitchen backgrounds are rasterised once and shared by every Renderer
+// (the real round and the small lobby demo each get their own Renderer).
 export function prepareMitbach() {
   if (!ready) {
-    renderer = new Renderer($('#game'));
-    ready = loadSprites().then(() => renderer.resize(innerWidth, innerHeight));
-    addEventListener('resize', () => renderer.resize(innerWidth, innerHeight));
+    ready = loadSprites().then(async () => {
+      const [a, b] = await Promise.all([rasterBG(kitchenBG('belt'), 1440, 810), rasterBG(kitchenBG('carousel'), 1440, 810)]);
+      bgCache = { belt: a, carousel: b };
+    });
   }
   return ready;
 }
@@ -34,20 +38,30 @@ export default {
   desc: 'מבשלים יחד ומגישים מנות!',
   color: '#e8483b',
   duration: 110,
-  ownHud: true,
+  hudExtra: true,
+  music: 'funk',
+  how: 'כל שף עומד ליד תחנה – לוחצים מהר כדי לחתוך, לבשל ולהגיש!',
+  prepare: () => prepareMitbach(),
   icon,
   create(api) {
-    let li = Math.min(Number(localStorage.getItem(LV_KEY) || 0), LEVELS.length - 1);
-    const engine = new Engine({ levelIndex: li, players: api.players.length, easy: true, seed: (Math.random() * 1e9) >>> 0 });
+    prepareMitbach();
+    const demo = !!api.demo;
+    let li = demo ? 0 : Math.min(Number(localStorage.getItem(LV_KEY) || 0), LEVELS.length - 1);
+    const engine = new Engine({ levelIndex: li, players: api.players.length, easy: api.easy !== false, seed: (Math.random() * 1e9) >>> 0 });
     engine.duration = 110;
+    const renderer = new Renderer(document.createElement('canvas'));
     renderer.hintFor = () => '';
     renderer.setGame(engine, api.players);
+    renderer.levelT = 0;
     const orderEls = new Map();
-    $('#orders').innerHTML = '';
-    $('#banner').classList.add('hidden');
-    $('.sp-star').innerHTML = UI.star();
+    if (!demo) {
+      $('#orders').innerHTML = '';
+      $('#banner').classList.add('hidden');
+      $('.sp-star').innerHTML = UI.star();
+    }
 
     function renderOrders() {
+      if (demo) return;
       const wrap = $('#orders');
       const ids = new Set(engine.orders.map((o) => o.id));
       for (const [id, el] of orderEls) if (!ids.has(id)) { el.classList.add('out'); setTimeout(() => el.remove(), 500); orderEls.delete(id); }
@@ -70,11 +84,13 @@ export default {
       }
     }
     function updateScore() {
+      if (demo) return;
       $('#score').textContent = engine.served;
       $('#mini-stars').innerHTML = engine.level.stars.map((th) => UI.star(engine.served >= th ? '#ffd23f' : '#e6dccb')).join('');
     }
     let lastTxt = '';
     function updateTimer() {
+      return;
       const left = Math.max(0, engine.duration - engine.t);
       $('#timer-ring').style.strokeDashoffset = String(314.16 * (1 - left / engine.duration));
       const txt = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
@@ -113,18 +129,27 @@ export default {
         engine.events.length = 0;
         if (dirty) renderOrders();
       },
-      draw(_ctx, t, dt) { renderer.draw(dt); updateTimer(); },
+      draw(ctx, t, dt) {
+        if (bgCache) renderer.bg = bgCache;
+        renderer.drawTo(ctx, ctx.canvas.width / 1920, dt || 0);
+      },
       press(i) { if (!engine.finished) engine.press(i); },
+      // autoplay (lobby demo + tests): mash the button while there is something to do at your station
+      bot(i, t) {
+        const u = engine.uiFor(i);
+        if (!u || !u.active) return false;
+        return Math.floor(t * 9 + i * 0.37) % 2 === 0;
+      },
       release() {},
       scores() { return api.players.map(() => engine.served); },
-      teamScore() { return engine.served; },
+      team() { return { score: engine.served, goals: engine.level.stars }; },
       phone(i) { const u = engine.uiFor(i); return { label: ACTIONS[u.action].word, icon: ACTIONS[u.action].icon, active: u.active }; },
       result() {
         const s = starsFor(engine.level, engine.served);
         if (s > 0 && li < LEVELS.length - 1) localStorage.setItem(LV_KEY, String(li + 1));
         return { stars: Math.max(1, s), line: `הגשתם ${engine.served} מנות! (שלב ${li + 1})` };
       },
-      destroy() { $('#orders').innerHTML = ''; },
+      destroy() { if (!demo) $('#orders').innerHTML = ''; },
     };
     return inst;
   },

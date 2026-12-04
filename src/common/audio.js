@@ -3,6 +3,10 @@ let ctx = null;
 let master, sfxBus, musicBus;
 let noiseBuf = null;
 const state = { sound: true, music: true };
+// While > 0 every tone()/noise() call is silently dropped (used for the muted intro demos).
+let muteDepth = 0;
+export function muted(fn) { muteDepth++; try { return fn(); } finally { muteDepth--; } }
+export function audioTime() { return ctx ? ctx.currentTime : 0; }
 
 export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
@@ -28,7 +32,7 @@ export function setMusic(on) {
 }
 
 export function tone({ f = 440, f2 = null, type = 'sine', dur = 0.15, vol = 0.3, at = 0, attack = 0.005, bus = sfxBus, detune = 0 }) {
-  if (!ctx) return;
+  if (!ctx || muteDepth > 0 || ctx.state !== 'running') return;
   const t = ctx.currentTime + at;
   const o = ctx.createOscillator();
   const g = ctx.createGain();
@@ -42,7 +46,7 @@ export function tone({ f = 440, f2 = null, type = 'sine', dur = 0.15, vol = 0.3,
 }
 
 export function noise({ dur = 0.1, vol = 0.3, at = 0, type = 'bandpass', f = 2000, q = 1, f2 = null, bus = sfxBus }) {
-  if (!ctx) return;
+  if (!ctx || muteDepth > 0 || ctx.state !== 'running') return;
   const t = ctx.currentTime + at;
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
@@ -97,65 +101,96 @@ export const sfx = {
 };
 
 // ---------------------------------------------------------------- music
-// A cheerful 8-bar loop (C - Am - F - G progression) at 112 bpm.
-const BPM = 112;
-const STEP = 60 / BPM / 4; // 16th notes
+// A tiny step sequencer with several original songs. Every game picks one (game.music), the menu has its own.
 const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
-const CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];
-// melody per bar: 8 eighth notes (MIDI, 0 = rest)
-const MELODY = [
-  [72, 0, 76, 79, 76, 0, 74, 72],
-  [69, 0, 72, 76, 74, 72, 69, 0],
-  [65, 69, 72, 0, 74, 72, 69, 65],
-  [67, 0, 71, 74, 79, 77, 74, 71],
-  [72, 76, 79, 84, 79, 76, 72, 0],
-  [69, 72, 76, 72, 81, 79, 76, 72],
-  [77, 76, 74, 72, 69, 72, 74, 77],
-  [79, 0, 77, 74, 71, 74, 67, 0],
-];
-let musicTimer = null, nextTime = 0, step = 0, musicMode = 'menu';
+// chords: one per bar (MIDI roots+triad); mel: 8 eighth-notes per bar (0 = rest)
+const SONGS = {
+  menu: { bpm: 96, swing: 0.08, lead: 'triangle', drums: 'soft',
+    chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]],
+    mel: [[72, 0, 76, 0, 79, 76, 74, 0], [69, 0, 72, 0, 76, 74, 72, 0], [65, 69, 72, 0, 74, 0, 72, 69], [67, 0, 71, 74, 0, 72, 71, 0]] },
+  bouncy: { bpm: 122, swing: 0, lead: 'square', drums: 'full',
+    chords: [[48, 52, 55], [53, 57, 60], [43, 47, 50], [48, 52, 55], [45, 48, 52], [53, 57, 60], [43, 47, 50], [43, 47, 50]],
+    mel: [[72, 72, 79, 0, 76, 0, 72, 0], [77, 0, 76, 74, 72, 0, 69, 0], [71, 0, 74, 79, 77, 74, 71, 0], [72, 0, 76, 0, 79, 0, 84, 0],
+      [76, 76, 81, 0, 79, 0, 76, 0], [77, 0, 81, 0, 84, 81, 77, 0], [79, 0, 77, 76, 74, 0, 71, 74], [72, 0, 0, 0, 79, 76, 72, 0]] },
+  sunny: { bpm: 108, swing: 0.12, lead: 'triangle', drums: 'full',
+    chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]],
+    mel: [[72, 0, 76, 79, 76, 0, 74, 72], [69, 0, 72, 76, 74, 72, 69, 0], [65, 69, 72, 0, 74, 72, 69, 65], [67, 0, 71, 74, 79, 77, 74, 71],
+      [72, 76, 79, 84, 79, 76, 72, 0], [69, 72, 76, 72, 81, 79, 76, 72], [77, 76, 74, 72, 69, 72, 74, 77], [79, 0, 77, 74, 71, 74, 67, 0]] },
+  sea: { bpm: 88, swing: 0.15, lead: 'sine', drums: 'soft',
+    chords: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]],
+    mel: [[74, 0, 77, 0, 81, 0, 79, 77], [74, 0, 0, 72, 70, 0, 74, 0], [76, 0, 79, 0, 72, 0, 76, 0], [73, 0, 76, 79, 81, 0, 0, 0]] },
+  race: { bpm: 140, swing: 0, lead: 'square', drums: 'full',
+    chords: [[45, 48, 52], [41, 45, 48], [43, 47, 50], [40, 44, 47]],
+    mel: [[69, 72, 76, 72, 69, 72, 76, 81], [77, 76, 72, 69, 72, 76, 77, 76], [74, 71, 67, 71, 74, 79, 77, 74], [76, 0, 80, 0, 83, 0, 80, 76]] },
+  night: { bpm: 100, swing: 0.1, lead: 'triangle', drums: 'soft',
+    chords: [[45, 48, 52], [41, 45, 48], [48, 52, 55], [43, 47, 50]],
+    mel: [[76, 0, 72, 0, 69, 0, 72, 76], [77, 0, 76, 0, 72, 0, 69, 0], [79, 0, 76, 72, 79, 0, 84, 0], [83, 0, 79, 0, 74, 0, 71, 0]] },
+  funk: { bpm: 112, swing: 0.18, lead: 'sawtooth', drums: 'full',
+    chords: [[50, 53, 57], [50, 53, 57], [55, 59, 62], [57, 60, 64]],
+    mel: [[74, 0, 74, 77, 0, 74, 72, 0], [69, 0, 72, 0, 74, 0, 0, 0], [79, 0, 79, 77, 74, 0, 72, 74], [76, 0, 73, 0, 69, 0, 0, 0]] },
+};
+let musicTimer = null, nextTime = 0, step = 0, musicMode = 'menu', song = SONGS.menu, pendingSong = null;
+let musicDuck = 1;
 
 function scheduleStep(s, t) {
-  const bar = Math.floor(s / 16) % 8;
+  const bars = song.chords.length;
+  const bar = Math.floor(s / 16) % bars;
   const inBar = s % 16;
-  const ch = CHORDS[bar];
-  const vol = 1;
-  // bass on beats
-  if (inBar % 4 === 0) tone({ f: N(ch[0] - 12 + (inBar === 8 ? 7 : 0)), type: 'triangle', dur: STEP * 3.2, vol: 0.35 * vol, at: t - ctx.currentTime, bus: musicBus });
-  // marimba-like chord stabs on off-beats
-  if (inBar % 4 === 2) ch.forEach((n) => tone({ f: N(n + 12), type: 'sine', dur: STEP * 1.6, vol: 0.09 * vol, at: t - ctx.currentTime, bus: musicBus }));
-  // melody on 8ths
+  const ch = song.chords[bar];
+  const STEP = 60 / song.bpm / 4;
+  const sw = inBar % 2 === 1 ? song.swing * STEP : 0;
+  const at = t - ctx.currentTime + sw;
+  const v = musicDuck;
+  // bass
+  if (inBar % 4 === 0) tone({ f: N(ch[0] - 12 + (inBar === 8 ? 7 : 0)), type: 'triangle', dur: STEP * 3.2, vol: 0.34 * v, at, bus: musicBus });
+  if (song.drums === 'full' && inBar % 4 === 3) tone({ f: N(ch[0] - 12 + 12), type: 'triangle', dur: STEP * 0.8, vol: 0.14 * v, at, bus: musicBus });
+  // chord stabs
+  if (inBar % 4 === 2) ch.forEach((n) => tone({ f: N(n + 12), type: 'sine', dur: STEP * 1.6, vol: 0.085 * v, at, bus: musicBus }));
+  // melody
   if (inBar % 2 === 0) {
-    const m = MELODY[bar][inBar / 2];
-    if (m && (musicMode === 'game' || inBar % 4 === 0 || bar % 2 === 0)) {
-      tone({ f: N(m), type: 'triangle', dur: STEP * 1.8, vol: 0.16 * vol, at: t - ctx.currentTime, bus: musicBus });
-      tone({ f: N(m + 12), type: 'sine', dur: STEP * 1.2, vol: 0.04 * vol, at: t - ctx.currentTime, bus: musicBus });
+    const m = song.mel[bar % song.mel.length][inBar / 2];
+    if (m) {
+      tone({ f: N(m), type: song.lead, dur: STEP * 1.7, vol: (song.lead === 'square' || song.lead === 'sawtooth' ? 0.055 : 0.15) * v, at, bus: musicBus });
+      tone({ f: N(m + 12), type: 'sine', dur: STEP * 1.1, vol: 0.035 * v, at, bus: musicBus });
     }
   }
-  // light percussion
-  if (musicMode === 'game') {
-    if (inBar % 4 === 0) noise({ dur: 0.05, vol: 0.14, type: 'lowpass', f: 180, at: t - ctx.currentTime, bus: musicBus });
-    if (inBar % 2 === 1) noise({ dur: 0.03, vol: 0.06, type: 'highpass', f: 7000, at: t - ctx.currentTime, bus: musicBus });
-    if (inBar === 4 || inBar === 12) noise({ dur: 0.09, vol: 0.12, type: 'bandpass', f: 1800, q: 0.7, at: t - ctx.currentTime, bus: musicBus });
+  // drums
+  if (song.drums === 'full') {
+    if (inBar % 4 === 0) { noise({ dur: 0.06, vol: 0.16 * v, type: 'lowpass', f: 160, at, bus: musicBus }); tone({ f: 120, f2: 45, type: 'sine', dur: 0.12, vol: 0.25 * v, at, bus: musicBus }); }
+    if (inBar % 2 === 1) noise({ dur: 0.03, vol: 0.05 * v, type: 'highpass', f: 7000, at, bus: musicBus });
+    if (inBar === 4 || inBar === 12) noise({ dur: 0.1, vol: 0.12 * v, type: 'bandpass', f: 1800, q: 0.7, at, bus: musicBus });
   } else if (inBar === 0 || inBar === 8) {
-    noise({ dur: 0.03, vol: 0.05, type: 'highpass', f: 6000, at: t - ctx.currentTime, bus: musicBus });
+    noise({ dur: 0.03, vol: 0.045 * v, type: 'highpass', f: 6000, at, bus: musicBus });
   }
 }
 
 export function startMusic(mode = 'menu') {
   if (!ctx) return;
-  musicMode = mode;
+  if (mode) playSong(mode);
   if (musicTimer) return;
   nextTime = ctx.currentTime + 0.1;
   step = 0;
   musicTimer = setInterval(() => {
-    if (!ctx) return;
+    if (!ctx || ctx.state !== 'running') return;
+    if (nextTime < ctx.currentTime - 1) { nextTime = ctx.currentTime + 0.05; }
     while (nextTime < ctx.currentTime + 0.25) {
+      if (pendingSong && step % 16 === 0) { song = pendingSong; pendingSong = null; step = 0; }
       scheduleStep(step, nextTime);
-      nextTime += STEP;
+      nextTime += 60 / song.bpm / 4;
       step++;
     }
   }, 50);
 }
-export function setMusicMode(mode) { musicMode = mode; }
+// Switch song at the next bar line ('game' = generic upbeat game song).
+export function playSong(name) {
+  if (name === 'game') name = 'sunny';
+  const s = SONGS[name] || SONGS.sunny;
+  musicMode = name;
+  if (s === song && !pendingSong) return;
+  if (!musicTimer) { song = s; return; }
+  pendingSong = s;
+}
+export function setMusicMode(mode) { playSong(mode); }
+export function duckMusic(on) { musicDuck = on ? 0.35 : 1; }
 export function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+export const SONG_NAMES = Object.keys(SONGS);

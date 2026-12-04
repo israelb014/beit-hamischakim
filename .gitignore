@@ -11,3 +11,5 @@ android/app/src/main/assets/public
 android/capacitor-cordova-android-plugins
 android/local.properties
 monkey-out/
+test-results/
+release/

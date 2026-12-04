@@ -36,6 +36,14 @@ export class Renderer {
     this.hintFor = () => '';
   }
 
+  // Draw into any 2D context (the shell's game canvas or the small lobby demo canvas).
+  drawTo(ctx, scale, dt) {
+    this.ctx = ctx;
+    this.canvas = ctx.canvas;
+    this.pixelScale = scale;
+    this.draw(dt);
+  }
+
   async resize(cssW, cssH) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const scale = Math.min(cssW / WORLD_W, cssH / WORLD_H) * dpr;

@@ -1,29 +1,44 @@
 {
   "name": "beit-hamischakim",
   "productName": "Beit HaMischakim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "בית המשחקים - ספריית משחקים משפחתית לטלוויזיה",
-  "author": "Beit HaMischakim",
+  "author": {
+    "name": "Beit HaMischakim",
+    "email": "noreply@github.com"
+  },
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "electron": "electron .",
+    "test": "node tests/run-e2e.mjs",
+    "test:monkey": "node tests/monkey.mjs",
+    "dist:linux": "electron-builder --linux AppImage --publish never",
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
-    "@capacitor/screen-orientation": "^8.0.2"
+    "@capacitor/screen-orientation": "^8.0.2",
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/cli": "^8.6.3",
     "@fontsource/rubik": "^5.3.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "peerjs": "^1.5.5",
+    "playwright": "1.63",
     "qrcode": "^1.5.4",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0"
-  }
+  },
+  "main": "electron/main.cjs",
+  "homepage": "https://israelb014.github.io/beit-hamischakim/"
 }

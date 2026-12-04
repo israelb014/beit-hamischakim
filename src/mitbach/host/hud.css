@@ -1,0 +1,51 @@
+svg.chef { overflow: visible; }
+svg.chef .chef-body, svg.chef .chef-head { transform-box: view-box; }
+svg.chef .chef-head { animation: headBob 1.8s ease-in-out infinite; }
+svg.chef .arm-wave { animation: armWave .8s ease-in-out infinite; }
+svg.chef .arm-up-0 { animation: armUp0 .5s ease-in-out infinite alternate; }
+svg.chef .arm-up-1 { animation: armUp1 .5s ease-in-out infinite alternate; }
+@keyframes headBob { 50% { transform: translateY(3px) rotate(-2deg); } }
+@keyframes armWave { 50% { transform: rotate(-28deg); } }
+@keyframes armUp0 { to { transform: rotate(18deg); } }
+@keyframes armUp1 { to { transform: rotate(-18deg); } }
+@keyframes hop { 50% { transform: translateY(-22px); } }
+#hud { position: absolute; inset: 0; pointer-events: none; }
+#hud button { pointer-events: auto; }
+.hud-menu { position: absolute; top: 22px; left: 26px; width: 96px; height: 96px; }
+#orders { position: absolute; top: 18px; left: 146px; display: flex; gap: 18px; direction: ltr; }
+.order {
+  width: 170px; height: 178px; background: #fffaf2; border: 6px solid var(--ol); border-radius: 26px;
+  box-shadow: 0 8px 0 var(--ol); display: flex; flex-direction: column; align-items: center; padding: 6px 6px 8px;
+  animation: orderIn .5s cubic-bezier(.3,1.7,.5,1);
+}
+.order.out { animation: orderOut .5s ease-in forwards; }
+.order img.dish { width: 116px; height: 116px; }
+.order .parts { display: flex; gap: 4px; margin-top: -4px; }
+.order .parts span { width: 44px; height: 44px; border-radius: 12px; background: #f1e6d2; display: grid; place-items: center; position: relative; transition: all .3s; }
+.order .parts span img { width: 40px; height: 40px; opacity: .45; filter: grayscale(.6); transition: all .3s; }
+.order .parts span.ok { background: #c9f2dc; }
+.order .parts span.ok img { opacity: 1; filter: none; }
+.order.travel { background: #fff6c9; }
+@keyframes orderIn { from { transform: translateY(-220px) rotate(-10deg); } }
+@keyframes orderOut { to { transform: translateY(-260px) scale(.6) rotate(12deg); opacity: 0; } }
+.hud-right { position: absolute; top: 18px; right: 26px; display: flex; align-items: center; gap: 18px; direction: ltr; }
+.score-pill { display: flex; align-items: center; gap: 12px; background: #fffaf2; border: 6px solid var(--ol); border-radius: 999px; padding: 8px 22px 8px 12px; box-shadow: 0 7px 0 var(--ol); height: 92px; }
+.sp-star svg { width: 64px; height: 64px; }
+.score-pill b { font-size: 58px; font-weight: 900; min-width: 60px; text-align: center; }
+.score-pill.bump { animation: bump .4s cubic-bezier(.3,1.8,.5,1); }
+#mini-stars { display: flex; gap: 2px; }
+#mini-stars svg { width: 34px; height: 34px; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+.timer { position: relative; width: 140px; height: 140px; }
+.timer svg { position: absolute; inset: 0; transform: rotate(-90deg) scaleY(-1); }
+.timer circle { fill: none; stroke-width: 16; }
+.timer .tr-bg { fill: #fffaf2; stroke: var(--ol); stroke-width: 24; }
+.timer .tr-fg { stroke: var(--mint); stroke-linecap: round; stroke-dasharray: 314.16; transition: stroke .3s; }
+.timer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 31px; font-weight: 900; direction: ltr; }
+.timer.low .tr-fg { stroke: var(--tomato); }
+.timer.low { animation: bump .5s infinite; }
+.banner {
+  position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 140px; font-weight: 900; color: #fff; -webkit-text-stroke: 18px var(--ol); paint-order: stroke fill;
+  text-shadow: 0 12px 0 var(--ol); animation: pop .6s cubic-bezier(.3,1.8,.5,1); white-space: nowrap;
+}

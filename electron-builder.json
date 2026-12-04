@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.israelb014.beithamischakim",
+  "productName": "Beit HaMischakim",
+  "directories": { "output": "release", "buildResources": "build" },
+  "files": ["dist/**/*", "electron/**/*", "build/icon.png", "package.json"],
+  "asar": true,
+  "publish": [{ "provider": "github", "owner": "israelb014", "repo": "beit-hamischakim", "releaseType": "release" }],
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "beit-hamischakim-setup.${ext}" },
+  "nsis": { "oneClick": true, "perMachine": false, "allowElevation": true, "createDesktopShortcut": true, "shortcutName": "בית המשחקים", "runAfterFinish": true, "deleteAppDataOnUninstall": false },
+  "linux": { "target": ["AppImage"], "icon": "build/icon.png", "category": "Game", "artifactName": "beit-hamischakim-linux-x64.${ext}" },
+  "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.family", "identity": null, "artifactName": "beit-hamischakim-mac.${ext}" },
+  "dmg": { "title": "Beit HaMischakim", "artifactName": "beit-hamischakim-mac.${ext}" }
+}

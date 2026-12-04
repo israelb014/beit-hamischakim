@@ -1,24 +1,56 @@
 name: Build & Release
 
+# Every push to main: browser tests (Playwright) → web (GitHub Pages) + Android APK + Windows EXE +
+# Linux AppImage (x64 + arm64) + macOS DMG → GitHub Release v<package.json version>.
+# File names never change, so .../releases/latest/download/<file> links always work.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: write
   pages: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
-  VERSION: 0.1.0
-  # Prototype: the release keystore is committed (android/app/release.keystore)
+  # Hobby project: the release keystore is committed (android/app/release.keystore)
   KEYSTORE_PASSWORD: mitbach-balagan-2026
   KEY_PASSWORD: mitbach-balagan-2026
   KEY_ALIAS: mitbach
 
 jobs:
+  test:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Every game, full round, 1 and 4 players + navigation/back-button checks
+        run: npm test
+      - name: Short browser monkey test (all input types)
+        run: npm run test:monkey -- --ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report
+          path: test-results
+          if-no-files-found: ignore
+
   web:
     name: Web (GitHub Pages)
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +61,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Deploy to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -37,6 +70,7 @@ jobs:
           force_orphan: true
           commit_message: "Deploy ${{ github.sha }}"
       - name: Make sure GitHub Pages serves the gh-pages branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,10 +80,9 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/pages" --input - <<< '{"source":{"branch":"gh-pages","path":"/"}}' || true
           fi
-          gh api "repos/$GITHUB_REPOSITORY/pages/builds" -X POST || true
 
   android:
-    name: Android TV APK
+    name: Android APK (phone, tablet, Android TV)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,13 +97,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npm run build
-      - run: npx cap sync android
+      - name: Capacitor sync (copies the web app + registers @capacitor/app for the Back button)
+        run: npx cap sync android
+      - name: Check that the App plugin (Back button) is in the native project
+        run: grep -q '@capacitor/app' android/app/src/main/assets/capacitor.plugins.json
       - name: Build signed release APK
         working-directory: android
-        env:
-          VERSION_NAME: ${{ env.VERSION }}
-          VERSION_CODE: ${{ github.run_number }}
         run: |
+          VERSION=$(node -p "require('../package.json').version")
+          export VERSION_NAME=$VERSION VERSION_CODE=$((1000 + ${{ github.run_number }}))
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk beit-hamischakim.apk
@@ -79,23 +114,124 @@ jobs:
           name: android
           path: beit-hamischakim.apk
 
-  release:
-    name: GitHub Release v0.1.0
-    needs: [web, android]
+  windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            release/beit-hamischakim-setup.exe
+            release/beit-hamischakim-setup.exe.blockmap
+            release/latest.yml
+
+  linux-x64:
+    name: Linux AppImage x64
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --linux AppImage --x64 --publish never -c.linux.artifactName='beit-hamischakim-linux-x64.${ext}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: |
+            release/beit-hamischakim-linux-x64.AppImage
+            release/latest-linux.yml
+
+  linux-arm64:
+    name: Linux AppImage ARM64 (Raspberry Pi)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --linux AppImage --arm64 --publish never -c.linux.artifactName='beit-hamischakim-linux-arm64.${ext}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64
+          path: |
+            release/beit-hamischakim-linux-arm64.AppImage
+            release/latest-linux-arm64.yml
+
+  mac:
+    name: macOS DMG (unsigned, universal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --mac dmg --universal --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: release/beit-hamischakim-mac.dmg
+
+  release:
+    name: GitHub Release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [test, web, android, windows, linux-x64, linux-arm64, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: android
           path: artifacts
-      - name: Publish (re-create) release v0.1.0
+          pattern: '{android,windows,linux-x64,linux-arm64,mac}'
+      - run: ls -R artifacts
+      - name: Create or update release v<version>
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v0.1.0 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create v0.1.0 artifacts/beit-hamischakim.apk \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "בית המשחקים v0.1.0" \
-            --notes "אב טיפוס ראשון של בית המשחקים.
-          - בדפדפן: https://israelb014.github.io/beit-hamischakim/
-          - Android TV / אנדרואיד: beit-hamischakim.apk"
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          FILES="artifacts/android/beit-hamischakim.apk
+          artifacts/windows/beit-hamischakim-setup.exe
+          artifacts/windows/beit-hamischakim-setup.exe.blockmap
+          artifacts/windows/latest.yml
+          artifacts/linux-x64/beit-hamischakim-linux-x64.AppImage
+          artifacts/linux-x64/latest-linux.yml
+          artifacts/linux-arm64/beit-hamischakim-linux-arm64.AppImage
+          artifacts/linux-arm64/latest-linux-arm64.yml
+          artifacts/mac/beit-hamischakim-mac.dmg"
+          cat > notes.md <<EOF
+          ## בית המשחקים $TAG
+          משחקי משפחה לטלוויזיה, למחשב ולדפדפן. כפתור אחד לכל שחקן, עד 4 שחקנים.
+
+          - **דף ההורדות:** https://israelb014.github.io/beit-hamischakim/download/
+          - **משחק בדפדפן:** https://israelb014.github.io/beit-hamischakim/
+          - אנדרואיד / Android TV: \`beit-hamischakim.apk\`
+          - ווינדוס: \`beit-hamischakim-setup.exe\`
+          - לינוקס: \`beit-hamischakim-linux-x64.AppImage\` · \`beit-hamischakim-linux-arm64.AppImage\`
+          - מק: \`beit-hamischakim-mac.dmg\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+            gh release edit "$TAG" --notes-file notes.md --latest --title "בית המשחקים $TAG"
+          else
+            gh release create "$TAG" $FILES --target "$GITHUB_SHA" --latest --title "בית המשחקים $TAG" --notes-file notes.md
+          fi

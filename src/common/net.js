@@ -25,5 +25,5 @@ export function controllerURL(code) {
 }
 
 export function isNativeShell() {
-  return !!(window.mbNative || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
+  return !!(window.bhNative || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
 }
