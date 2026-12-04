@@ -51,7 +51,7 @@ const block = `
         <div><b>בדיקות</b><ul>${data.tests.map((d) => `<li>${esc(d)}</li>`).join('')}</ul><b>מה הלאה</b><ul>${data.next.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>
       </div>
       <b>המשחקים (${data.games.length})</b>
-      <div class="chips">${data.games.map((g) => `<span class="chip">${esc(g.title)}</span>`).join('')}</div>
+      <ul class="games">${data.games.map((g) => `<li><b>${esc(g.title)}</b> – ${esc(g.line)}</li>`).join('')}</ul>
 `;
 const pagePath = root + 'public/download/index.html';
 const page = readFileSync(pagePath, 'utf8');

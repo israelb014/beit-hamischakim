@@ -48,7 +48,8 @@
     .dl:hover { transform: translateY(-2px); }
     .dl .ic { width: 24px; height: 24px; }
     .tv { grid-column: 1 / -1; }
-    .tv .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; padding: 0; list-style: none; counter-reset: s; }
+    .tv .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0; padding: 0; list-style: none; counter-reset: s; }
+    @media (min-width: 1000px) { .tv .steps { grid-template-columns: repeat(5, 1fr); } }
     .tv .steps li { counter-increment: s; position: relative; padding: 16px 16px 16px 16px; padding-top: 50px; border-radius: 20px; background: rgba(0,0,0,.22); font-size: 16px; font-weight: 600; }
     .tv .steps li::before { content: counter(s); position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 900; display: grid; place-items: center; }
     .tv .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
@@ -57,6 +58,8 @@
     .status .when { font-size: 15px; opacity: .7; margin-bottom: 14px; }
     .status ul { margin: 6px 0 16px; padding-right: 22px; }
     .status .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .status ul.games { columns: 2 320px; column-gap: 28px; }
+    .status ul.games li { break-inside: avoid; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
     .chip { font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.1); }
     .ok { color: var(--mint); } .warn { color: var(--gold); }
@@ -191,7 +194,7 @@
         <div><b>בדיקות</b><ul><li>בדיקות דפדפן: 25/25 עוברות (כל משחק עם שחקן 1 ועם 4, כפתור חזור, דף הורדות)</li><li>בדיקת קופים בדפדפן (קצרה): כל 11 המשחקים + האפליקציה כולה – עוברת</li><li>בדיקת קופים באמולטור Android TV: 2000 אירועים + 375 מקשים + 30 לחיצות חזור – האפליקציה לא נסגרה</li></ul><b>מה הלאה</b><ul><li>בדיקות קופים מלאות: 3 דקות לכל משחק ו־10 דקות לאפליקציה</li><li>בדיקת קופים חוזרת באמולטור עם הגרסה החדשה</li><li>ליטוש נוסף וגרסה 1.0</li></ul></div>
       </div>
       <b>המשחקים (11)</b>
-      <div class="chips"><span class="chip">מטבח בלגן</span><span class="chip">בלונים</span><span class="chip">חפרפרות</span><span class="chip">קליעה לסל</span><span class="chip">זוג!</span><span class="chip">דייגים</span><span class="chip">מגדל</span><span class="chip">קפיצות</span><span class="chip">תזמורת</span><span class="chip">צוללת</span><span class="chip">זיקוקים</span></div>
+      <ul class="games"><li><b>מטבח בלגן</b> – מבשלים יחד במטבח – חותכים, מבשלים ומגישים מנות לפי ההזמנות</li><li><b>בלונים</b> – לוחצים מהר על המשאבה ומנפחים בלונים עד שהם מתפוצצים</li><li><b>חפרפרות</b> – מבריחים עם פטיש רך את החפרפרות שקופצות – אבל לא את הארנב!</li><li><b>קליעה לסל</b> – לוחצים כשהכדור באזור הירוק של הטבעת וקולעים לסל</li><li><b>זוג!</b> – מכים על השולחן כשהקלף החדש זהה לקלף הקודם</li><li><b>דייגים</b> – מורידים חכה בדיוק כשדג שוחה מתחת לסירה</li><li><b>מגדל</b> – עוצרים את הקובייה מעל המגדל ובונים הכי גבוה שאפשר</li><li><b>קפיצות</b> – רצים וקופצים מעל בולי עץ, שלוליות וצבים ואוספים מטבעות</li><li><b>תזמורת</b> – מנגנים בכלי נגינה בדיוק כשהתו מגיע לטבעת</li><li><b>צוללת</b> – מחזיקים כדי לעלות, עוזבים כדי לרדת, ואוספים פנינים בים</li><li><b>זיקוקים</b> – מפוצצים זיקוקים בשיא ומאירים יחד את העיר</li></ul>
 <!--/STATUS-->
     </section>
 
