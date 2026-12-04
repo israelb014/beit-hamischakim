@@ -1,0 +1,101 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+env:
+  VERSION: 0.1.0
+  # Prototype: the release keystore is committed (android/app/release.keystore)
+  KEYSTORE_PASSWORD: mitbach-balagan-2026
+  KEY_PASSWORD: mitbach-balagan-2026
+  KEY_ALIAS: mitbach
+
+jobs:
+  web:
+    name: Web (GitHub Pages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "Deploy ${{ github.sha }}"
+      - name: Make sure GitHub Pages serves the gh-pages branch
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "Pages already enabled"
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages" --input - <<< '{"source":{"branch":"gh-pages","path":"/"}}' || true
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/pages/builds" -X POST || true
+
+  android:
+    name: Android TV APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          VERSION_NAME: ${{ env.VERSION }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk beit-hamischakim.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: beit-hamischakim.apk
+
+  release:
+    name: GitHub Release v0.1.0
+    needs: [web, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: artifacts
+      - name: Publish (re-create) release v0.1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v0.1.0 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create v0.1.0 artifacts/beit-hamischakim.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "בית המשחקים v0.1.0" \
+            --notes "אב טיפוס ראשון של בית המשחקים.
+          - בדפדפן: https://israelb014.github.io/beit-hamischakim/
+          - Android TV / אנדרואיד: beit-hamischakim.apk"

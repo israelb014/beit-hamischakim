@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.israelb014.beithamischakim",
+  "appName": "בית המשחקים",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

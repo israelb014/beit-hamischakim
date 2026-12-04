@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7b4fd6" />
+  <meta name="description" content="בית המשחקים – משחקי משפחה לטלוויזיה. הטלפונים הם השלטים!" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>בית המשחקים</title>
+</head>
+<body class="host">
+  <div id="stage">
+    <canvas id="game" class="hidden"></canvas>
+    <canvas id="mini" class="hidden"></canvas>
+
+    <!-- HUD for מטבח בלגן -->
+    <div id="hud" class="hidden">
+      <div id="orders"></div>
+      <div class="hud-right">
+        <div class="score-pill"><span class="sp-star"></span><b id="score">0</b><span id="mini-stars"></span></div>
+        <div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="tr-bg"/><circle cx="60" cy="60" r="50" class="tr-fg" id="timer-ring"/></svg><b id="timer-text">0:00</b></div>
+      </div>
+      <div id="banner" class="banner hidden"></div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section class="screen" id="scr-menu">
+      <div class="glow"></div>
+      <header class="menu-top">
+        <h1 class="logo bh-logo"><span class="w1">בית</span><span class="w2">המשחקים</span></h1>
+        <div class="slots" id="slots"></div>
+        <div class="join-card mini-join">
+          <div class="qr" id="qr"></div>
+          <div class="join-text">
+            <div class="scan">סורקים ומצטרפים</div>
+            <div class="room-code" id="room-code">····</div>
+            <div class="net-status" id="net-status"><i></i><span>מתחבר...</span></div>
+          </div>
+        </div>
+      </header>
+      <div class="cards" id="cards"></div>
+      <div class="menu-hint" id="menu-hint"></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen hidden" id="scr-results">
+      <canvas id="confetti"></canvas>
+      <div class="glow strong"></div>
+      <h2 class="res-title" id="res-title"></h2>
+      <div class="big-stars" id="big-stars"></div>
+      <h2 class="bravo">כל הכבוד!</h2>
+      <div class="served-line" id="res-line"></div>
+      <div class="res-players" id="res-players"></div>
+      <div class="complete-btns">
+        <button class="btn red big" data-act="again" id="btn-again">שוב!</button>
+        <button class="btn green big" data-act="menu" id="btn-menu">לתפריט</button>
+      </div>
+    </section>
+
+    <div id="countdown" class="hidden"></div>
+    <div id="toast" class="bh-toast hidden"></div>
+  </div>
+  <script type="module" src="/src/shell/main.js"></script>
+</body>
+</html>
