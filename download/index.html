@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1240" />
+  <meta name="description" content="הורדת בית המשחקים ל־Android TV, אנדרואיד, ווינדוס, לינוקס ומק – או משחק מיידי בדפדפן." />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+  <title>בית המשחקים – הורדות</title>
+  <style>
+    :root { --bg1: #2a1870; --bg2: #140b38; --ink: #1b1240; --gold: #ffc93c; --pink: #ff5d8f; --teal: #2ec4b6; --sky: #4cc9f0; --violet: #8b5cf6; --mint: #3ddc97; --rad: 26px; --line: rgba(255,255,255,.16); }
+    * { box-sizing: border-box; }
+    html { background: var(--bg2); }
+    body { margin: 0; min-height: 100vh; font-family: Rubik, 'Segoe UI', Arial, sans-serif; color: #fff; line-height: 1.5;
+      background: radial-gradient(ellipse 90% 60% at 50% 0%, var(--bg1), var(--bg2) 70%) fixed; }
+    body::before { content: ''; position: fixed; inset: -20% -10% auto; height: 80vh; pointer-events: none; background: radial-gradient(circle at 30% 30%, rgba(139,92,246,.45), transparent 60%), radial-gradient(circle at 80% 10%, rgba(255,93,143,.25), transparent 55%); filter: blur(20px); }
+    a { color: inherit; }
+    .wrap { position: relative; max-width: 1180px; margin: 0 auto; padding: 36px 20px 80px; }
+    .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex: none; }
+    header { text-align: center; padding: 20px 0 10px; }
+    .logo { margin: 0; line-height: .9; font-weight: 900; letter-spacing: -1px; }
+    .logo .l1 { display: block; color: var(--gold); font-size: clamp(42px, 8vw, 72px); transform: rotate(-3deg); }
+    .logo .l2 { display: block; font-size: clamp(56px, 11vw, 104px); background: linear-gradient(180deg, #fff 30%, #d9c8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .tag { font-size: clamp(18px, 2.6vw, 24px); font-weight: 700; opacity: .85; margin: 14px 0 6px; }
+    .ver { display: inline-flex; gap: 8px; align-items: center; font-size: 16px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.1); margin-bottom: 18px; }
+    .ver[hidden] { display: none; }
+    .play { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; font-size: clamp(22px, 3.4vw, 32px); font-weight: 900; color: var(--ink); padding: 18px 44px; border-radius: 999px; background: linear-gradient(180deg, #ffd65a, #ffb31f); box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 14px 34px rgba(255,201,60,.35); transition: transform .15s; }
+    .play:hover { transform: translateY(-2px) scale(1.03); }
+    .play .ic { width: 34px; height: 34px; }
+    .rec { margin: 18px auto 0; max-width: 640px; font-size: 18px; font-weight: 700; padding: 12px 20px; border-radius: var(--rad); background: rgba(46,196,182,.18); box-shadow: inset 0 0 0 2px rgba(46,196,182,.45); }
+    .rec[hidden] { display: none; }
+    h2 { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; margin: 54px 0 18px; }
+    h2 .ic { width: 34px; height: 34px; color: var(--gold); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+    .card { position: relative; display: flex; flex-direction: column; padding: 24px; border-radius: var(--rad); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px var(--line); }
+    .card.hl { box-shadow: inset 0 0 0 3px var(--gold), 0 18px 40px rgba(255,201,60,.18); }
+    .card .top { display: flex; align-items: center; gap: 16px; }
+    .badge { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--c, var(--violet)); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); flex: none; }
+    .badge .ic { width: 38px; height: 38px; }
+    .card h3 { margin: 0; font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .card .sub { font-size: 15px; font-weight: 600; opacity: .7; }
+    .card ol { margin: 16px 0 18px; padding-right: 22px; font-size: 16px; font-weight: 500; }
+    .card ol li { margin: 4px 0; }
+    .card code, .url { direction: ltr; unicode-bidi: embed; font-family: ui-monospace, Consolas, monospace; font-size: 14px; background: rgba(0,0,0,.3); padding: 2px 8px; border-radius: 8px; word-break: break-all; }
+    .url { display: block; text-align: left; font-size: 16px; padding: 12px 14px; margin: 8px 0 4px; border-radius: 14px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); user-select: all; }
+    .dl { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 19px; padding: 13px 22px; border-radius: 999px; background: var(--c, var(--violet)); box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); transition: transform .15s; }
+    .dl:hover { transform: translateY(-2px); }
+    .dl .ic { width: 24px; height: 24px; }
+    .tv { grid-column: 1 / -1; }
+    .tv .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0; padding: 0; list-style: none; counter-reset: s; }
+    @media (min-width: 1000px) { .tv .steps { grid-template-columns: repeat(5, 1fr); } }
+    .tv .steps li { counter-increment: s; position: relative; padding: 16px 16px 16px 16px; padding-top: 50px; border-radius: 20px; background: rgba(0,0,0,.22); font-size: 16px; font-weight: 600; }
+    .tv .steps li::before { content: counter(s); position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 900; display: grid; place-items: center; }
+    .tv .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .status { padding: 26px; border-radius: var(--rad); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 2px var(--line); }
+    .status h3 { margin: 0 0 6px; font-size: 20px; }
+    .status .when { font-size: 15px; opacity: .7; margin-bottom: 14px; }
+    .status ul { margin: 6px 0 16px; padding-right: 22px; }
+    .status .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .status ul.games { columns: 2 320px; column-gap: 28px; }
+    .status ul.games li { break-inside: avoid; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    .chip { font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.1); }
+    .ok { color: var(--mint); } .warn { color: var(--gold); }
+    footer { margin-top: 60px; text-align: center; font-size: 15px; opacity: .65; }
+    footer a { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="logo"><span class="l1">בית</span><span class="l2">המשחקים</span></h1>
+      <p class="tag">משחקי משפחה לטלוויזיה, למחשב ולטלפון · כפתור אחד לכל שחקן · עד 4 שחקנים</p>
+      <div class="ver" id="ver" hidden></div><br />
+      <a class="play" href="../"><svg class="ic" viewBox="0 0 48 48"><path d="M16 10 L38 24 L16 38 Z" fill="currentColor"/></svg>שחק עכשיו בדפדפן</a>
+      <p class="rec" id="rec" hidden></p>
+    </header>
+
+    <h2><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדות</h2>
+    <div class="grid">
+
+      <section class="card tv hl" id="c-tv" style="--c:#8b5cf6">
+        <div class="top">
+          <span class="badge"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="40" height="26" rx="4"/><path d="M16 42 H32 M24 35 V42"/></svg></span>
+          <div><h3>סטרימר Android TV (למשל Xiaomi TV Box)</h3><div class="sub">אותו קובץ APK כמו לטלפון · עובד עם השלט ועם שלטי משחק</div></div>
+        </div>
+        <ol class="steps">
+          <li>בסטרימר: פותחים את <b>Google Play</b>, מחפשים <b>Downloader</b> (של AFTVnews) ומתקינים.</li>
+          <li>פותחים את Downloader ומאשרים לו גישה. בפעם הראשונה הסטרימר יבקש לאשר <b>"התקנת אפליקציות לא מוכרות"</b> ל־Downloader – מאשרים.</li>
+          <li>בשורת הכתובת מקלידים בדיוק את הקישור שלמטה ולוחצים <b>Go</b>.</li>
+          <li>ההורדה מתחילה לבד. בסיום לוחצים <b>Install</b> ואחר כך <b>Open</b>.</li>
+          <li>בית המשחקים מופיע בשורת האפליקציות בבית. מעכשיו העדכונים מגיעים מתוך האפליקציה.</li>
+        </ol>
+        <div>הקישור המלא להקלדה ב־Downloader:</div>
+        <code class="url" id="apk-url">https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim.apk</code>
+        <div class="sub" style="margin-bottom:14px">או קישור קצר שנפתח ב־Downloader ומוביל להורדה: <code>israelb014.github.io/beit-hamischakim/tv</code></div>
+        <div class="row"><a class="dl" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim.apk"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדת APK</a></div>
+      </section>
+
+      <section class="card" id="c-android" style="--c:#3ddc97">
+        <div class="top">
+          <span class="badge"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38 H27"/></svg></span>
+          <div><h3>אנדרואיד – טלפון וטאבלט</h3><div class="sub">beit-hamischakim.apk</div></div>
+        </div>
+        <ol>
+          <li>מורידים את הקובץ מהטלפון.</li>
+          <li>פותחים אותו מההתראות או מתיקיית ההורדות.</li>
+          <li>אם מתבקשים – מאשרים "התקנה ממקור זה" ולוחצים "התקנה".</li>
+        </ol>
+        <a class="dl" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim.apk"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדה לאנדרואיד</a>
+      </section>
+
+      <section class="card" id="c-win" style="--c:#4cc9f0">
+        <div class="top">
+          <span class="badge"><svg class="ic" viewBox="0 0 48 48" fill="currentColor"><path d="M5 9 L21 7 V23 H5 Z M24 6.5 L43 4 V23 H24 Z M5 26 H21 V41 L5 39 Z M24 26 H43 V44 L24 41.5 Z"/></svg></span>
+          <div><h3>Windows</h3><div class="sub">beit-hamischakim-setup.exe · מסך מלא · מתעדכן לבד</div></div>
+        </div>
+        <ol>
+          <li>מורידים ומריצים את קובץ ההתקנה.</li>
+          <li>אם מופיע "Windows protected your PC" – לוחצים <b>More info</b> ואז <b>Run anyway</b>.</li>
+          <li>המשחק נפתח במסך מלא. <b>F11</b> מחליף בין מסך מלא לחלון.</li>
+        </ol>
+        <a class="dl" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim-setup.exe"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדה לווינדוס</a>
+      </section>
+
+      <section class="card" id="c-linux" style="--c:#ffc93c">
+        <div class="top">
+          <span class="badge" style="color:#1b1240"><svg class="ic" viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 C17 4 15 10 15 16 C15 21 13 24 10 29 C7 34 8 40 12 41 C14 42 16 40 18 40 H30 C32 40 34 42 36 41 C40 40 41 34 38 29 C35 24 33 21 33 16 C33 10 31 4 24 4 Z M20 14 A2 2 0 1 0 20 18 A2 2 0 1 0 20 14 Z M28 14 A2 2 0 1 0 28 18 A2 2 0 1 0 28 14 Z" fill-rule="evenodd"/></svg></span>
+          <div><h3>Linux (x64)</h3><div class="sub">beit-hamischakim-linux-x64.AppImage · מתעדכן לבד</div></div>
+        </div>
+        <ol>
+          <li>מורידים את הקובץ.</li>
+          <li>מסמנים אותו כבר־הרצה: <code>chmod +x beit-hamischakim-linux-x64.AppImage</code></li>
+          <li>מריצים בלחיצה כפולה או מהטרמינל.</li>
+        </ol>
+        <a class="dl" style="color:#1b1240" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim-linux-x64.AppImage"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדה ללינוקס</a>
+      </section>
+
+      <section class="card" id="c-arm" style="--c:#ff5d8f">
+        <div class="top">
+          <span class="badge"><svg class="ic" viewBox="0 0 48 48" fill="currentColor"><circle cx="17" cy="20" r="7"/><circle cx="31" cy="20" r="7"/><circle cx="24" cy="31" r="7"/><circle cx="14" cy="33" r="5"/><circle cx="34" cy="33" r="5"/><path d="M18 9 C20 5 28 5 30 9 C27 11 21 11 18 9 Z"/></svg></span>
+          <div><h3>Linux ARM64 (Raspberry Pi)</h3><div class="sub">beit-hamischakim-linux-arm64.AppImage · Pi 4 / Pi 5, מערכת 64 ביט</div></div>
+        </div>
+        <ol>
+          <li>מורידים את הקובץ ל־Raspberry Pi.</li>
+          <li><code>chmod +x beit-hamischakim-linux-arm64.AppImage</code></li>
+          <li>מריצים. אם חסרה ספרייה: <code>sudo apt install libfuse2</code></li>
+        </ol>
+        <a class="dl" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim-linux-arm64.AppImage"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדה ל־ARM64</a>
+      </section>
+
+      <section class="card" id="c-mac" style="--c:#b8b0d8">
+        <div class="top">
+          <span class="badge" style="color:#1b1240"><svg class="ic" viewBox="0 0 48 48" fill="currentColor"><path d="M32 4 C32 8 29 12 25 12 C25 8 28 4 32 4 Z M24 15 C27 15 29 13 32 13 C35 13 38 15 40 18 C35 21 35 29 41 32 C39 37 36 43 32 43 C29 43 28 41 24 41 C20 41 19 43 16 43 C11 43 6 34 6 26 C6 18 11 13 16 13 C19 13 21 15 24 15 Z"/></svg></span>
+          <div><h3>macOS</h3><div class="sub">beit-hamischakim-mac.dmg · Intel ו־Apple Silicon</div></div>
+        </div>
+        <ol>
+          <li>פותחים את ה־dmg וגוררים את האפליקציה לתיקיית Applications.</li>
+          <li>הקובץ לא חתום: בפעם הראשונה לוחצים עליו <b>קליק ימני ← Open</b> ומאשרים.</li>
+          <li>אם מופיע "damaged": בטרמינל <code>xattr -cr "/Applications/Beit HaMischakim.app"</code></li>
+        </ol>
+        <a class="dl" style="color:#1b1240" href="https://github.com/israelb014/beit-hamischakim/releases/latest/download/beit-hamischakim-mac.dmg"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 V30 M14 21 L24 31 L34 21"/><path d="M8 34 V41 H40 V34"/></svg>הורדה למק</a>
+      </section>
+
+      <section class="card" id="c-web" style="--c:#2ec4b6">
+        <div class="top">
+          <span class="badge"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M5 24 H43 M24 5 C30 11 32 18 32 24 C32 30 30 37 24 43 C18 37 16 30 16 24 C16 18 18 11 24 5 Z"/></svg></span>
+          <div><h3>דפדפן (PWA)</h3><div class="sub">בלי התקנה · אפשר גם להוסיף למסך הבית</div></div>
+        </div>
+        <ol>
+          <li>פותחים את המשחק בכרום או באדג'.</li>
+          <li>תפריט הדפדפן ← <b>התקנת אפליקציה</b> / <b>הוספה למסך הבית</b>.</li>
+          <li>מעכשיו הוא נפתח כמו אפליקציה, גם בלי אינטרנט.</li>
+        </ol>
+        <a class="dl" href="../"><svg class="ic" viewBox="0 0 48 48"><path d="M16 10 L38 24 L16 38 Z" fill="currentColor"/></svg>פתיחה בדפדפן</a>
+      </section>
+    </div>
+
+    <h2><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 15 H34 C41 15 44 22 45 30 C46 38 40 41 36 36 L33 32 H15 L12 36 C8 41 2 38 3 30 C4 22 7 15 14 15 Z"/><path d="M14 21 V29 M10 25 H18"/></svg>איך משחקים</h2>
+    <div class="grid">
+      <section class="card"><h3>כפתור אחד לכל שחקן</h3><p>שלט של הסטרימר (OK), שלט משחק (DualSense, Xbox), מקלדת (רווח, A, L, Enter) או טלפון שסורק את הקוד שעל המסך. אפשר לשלב הכול באותו משחק.</p></section>
+      <section class="card"><h3>בלי הפסדים</h3><p>כל סבב נמשך דקה־שתיים ונגמר בכוכבים. לפני כל משחק יש הדגמה קצרה – לא צריך לקרוא כלום.</p></section>
+      <section class="card"><h3>כפתור "חזור"</h3><p>באמצע משחק – עוצר ושואל "המשך" או "חזרה לתפריט". בשאר המסכים – חוזר לתפריט. בשלט משחק: עיגול / B.</p></section>
+    </div>
+
+    <h2 id="status-h"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40 H42"/><path d="M10 34 V24 M19 34 V14 M28 34 V20 M37 34 V8"/></svg>מצב הבנייה</h2>
+    <section class="status" id="status">
+<!--STATUS-->
+      <h3>גרסה 1.0 – מוכן!</h3>
+      <div class="when">עדכון אחרון: 4.12.2026, 18:44 · גרסה 1.0.0</div>
+      <div class="cols">
+        <div><b>מה הסתיים</b><ul><li>11 משחקים ברמה מלאה: 6 משודרגים + 5 חדשים, כל אחד עם הדגמה מונפשת, מוזיקה ומצב קל</li><li>כפתור חזור: במשחק – הפסקה עם &quot;המשך&quot; / &quot;חזרה לתפריט&quot;, במסך משני – לתפריט, בתפריט – כלום; עיגול ב־DualSense = חזור</li><li>עיצוב חדש: תפריט, לובי, תוצאות עם כוכבים, מעברים, אייקון ובאנר לטלוויזיה</li><li>כל סוגי הקלט יחד: שלט הסטרימר, DualSense/Xbox, טלפונים (QR), מקלדת, עכבר ומגע</li><li>פלטפורמות: אנדרואיד (טלפון, טאבלט, Android TV), Windows, Linux x64, Linux ARM64, macOS, דפדפן + PWA</li><li>עדכון אוטומטי: אנדרואיד מוריד ומתקין APK (נבדק באמולטור), Windows/Linux דרך electron-updater</li><li>דף הורדות בעברית עם הוראות לכל פלטפורמה</li></ul></div>
+        <div><b>בדיקות</b><ul><li>בדיקות דפדפן: 25/25 עוברות – כל משחק סיבוב מלא עם שחקן 1 ועם 4, כפתור חזור, דף הורדות (רצות גם ב־CI לפני כל גרסה)</li><li>בדיקת קופים בדפדפן: 3 דקות לכל אחד מ־11 המשחקים + 10 דקות לאפליקציה כולה – כ־10,000 פעולות אקראיות, בלי שגיאות</li><li>בדיקת קופים באמולטור Android TV על ה־APK של גרסה 1.0.0: 5000 אירועים + 1000 מקשים אקראיים (חצים, OK, חזור) + 30 לחיצות חזור – האפליקציה לא נסגרה ולא קרסה</li><li>בדיקת עשן לגרסאות המחשב (Windows, Linux, macOS): האפליקציה הארוזה עולה לתפריט במסך מלא</li><li>עדכון אוטומטי באנדרואיד נבדק באמולטור: הצעה → אישור התקנה → הורדה → התקנה של הגרסה החדשה</li></ul><b>מה הלאה</b><ul><li>תהנו! עדכונים עתידיים יגיעו אוטומטית מתוך האפליקציה</li></ul></div>
+      </div>
+      <b>המשחקים (11)</b>
+      <ul class="games"><li><b>מטבח בלגן</b> – מבשלים יחד במטבח – חותכים, מבשלים ומגישים מנות לפי ההזמנות</li><li><b>בלונים</b> – לוחצים מהר על המשאבה ומנפחים בלונים עד שהם מתפוצצים</li><li><b>חפרפרות</b> – מבריחים עם פטיש רך את החפרפרות שקופצות – אבל לא את הארנב!</li><li><b>קליעה לסל</b> – לוחצים כשהכדור באזור הירוק של הטבעת וקולעים לסל</li><li><b>זוג!</b> – מכים על השולחן כשהקלף החדש זהה לקלף הקודם</li><li><b>דייגים</b> – מורידים חכה בדיוק כשדג שוחה מתחת לסירה</li><li><b>מגדל</b> – עוצרים את הקובייה מעל המגדל ובונים הכי גבוה שאפשר</li><li><b>קפיצות</b> – רצים וקופצים מעל בולי עץ, שלוליות וצבים ואוספים מטבעות</li><li><b>תזמורת</b> – מנגנים בכלי נגינה בדיוק כשהתו מגיע לטבעת</li><li><b>צוללת</b> – מחזיקים כדי לעלות, עוזבים כדי לרדת, ואוספים פנינים בים</li><li><b>זיקוקים</b> – מפוצצים זיקוקים בשיא ומאירים יחד את העיר</li></ul>
+<!--/STATUS-->
+    </section>
+
+    <footer>
+      בית המשחקים · קוד פתוח ב־<a href="https://github.com/israelb014/beit-hamischakim">GitHub</a> · <a href="https://github.com/israelb014/beit-hamischakim/releases">כל הגרסאות</a>
+    </footer>
+  </div>
+  <script>
+    // Latest version (live from GitHub) + recommend the right card for this device
+    fetch('https://api.github.com/repos/israelb014/beit-hamischakim/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+      if (!rel || !rel.tag_name) return;
+      var v = document.getElementById('ver');
+      v.textContent = 'הגרסה האחרונה: ' + rel.tag_name;
+      v.hidden = false;
+    }).catch(function () {});
+    var ua = navigator.userAgent, rec = document.getElementById('rec'), pick = null, text = '';
+    if (/Android/i.test(ua) && /TV|AFT|BRAVIA|MiBOX|Leanback/i.test(ua)) { pick = 'c-tv'; text = 'נראה שאתם על Android TV – ההוראות לסטרימר כאן למטה.'; }
+    else if (/Android/i.test(ua)) { pick = 'c-android'; text = 'נראה שאתם על אנדרואיד – אפשר להוריד את האפליקציה או לשחק בדפדפן.'; }
+    else if (/Windows/i.test(ua)) { pick = 'c-win'; text = 'נראה שאתם על ווינדוס – הקובץ שלכם: beit-hamischakim-setup.exe'; }
+    else if (/Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua)) { pick = 'c-mac'; text = 'נראה שאתם על מק – הקובץ שלכם: beit-hamischakim-mac.dmg'; }
+    else if (/Linux/i.test(ua) && /aarch64|arm/i.test(ua)) { pick = 'c-arm'; text = 'נראה שאתם על לינוקס ARM – הקובץ שלכם: AppImage ל־ARM64'; }
+    else if (/Linux/i.test(ua)) { pick = 'c-linux'; text = 'נראה שאתם על לינוקס – הקובץ שלכם: AppImage'; }
+    else if (/iPhone|iPad/i.test(ua)) { text = 'באייפון ובאייפד משחקים בדפדפן – או סורקים את הקוד שעל הטלוויזיה והטלפון הופך לשלט.'; }
+    if (text) { rec.textContent = text; rec.hidden = false; }
+    if (pick) { document.querySelectorAll('.card.hl').forEach(function (c) { c.classList.remove('hl'); }); var el = document.getElementById(pick); if (el) el.classList.add('hl'); }
+  </script>
+</body>
+</html>
