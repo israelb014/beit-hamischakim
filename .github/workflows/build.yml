@@ -44,6 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: test-report
           path: test-results
           if-no-files-found: ignore
@@ -111,6 +112,7 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk beit-hamischakim.apk
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android
           path: beit-hamischakim.apk
 
@@ -135,6 +137,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "smoke test failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: windows
           path: |
             release/beit-hamischakim-setup.exe
@@ -161,6 +164,7 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN=1 timeout 120 xvfb-run -a release/beit-hamischakim-linux-x64.AppImage --no-sandbox --smoke
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: linux-x64
           path: |
             release/beit-hamischakim-linux-x64.AppImage
@@ -180,6 +184,7 @@ jobs:
       - run: npx electron-builder --linux AppImage --arm64 --publish never -c.linux.artifactName='beit-hamischakim-linux-arm64.${ext}'
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: linux-arm64
           path: |
             release/beit-hamischakim-linux-arm64.AppImage
@@ -206,6 +211,7 @@ jobs:
           "$APP/Contents/MacOS/Beit HaMischakim" --smoke
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: mac
           path: release/beit-hamischakim-mac.dmg
 
