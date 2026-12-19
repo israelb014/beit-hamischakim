@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-D6SaRMgl.js","./art-B58f4JqL.js","./art-CFkexB-e.css"])))=>i.map(i=>d[i]);
+import{B as e,U as t}from"./art-B58f4JqL.js";var n=t(`ScreenOrientation`,{web:()=>e(()=>import(`./web-D6SaRMgl.js`).then(e=>new e.ScreenOrientationWeb),__vite__mapDeps([0,1,2]),import.meta.url)});export{n as ScreenOrientation};
